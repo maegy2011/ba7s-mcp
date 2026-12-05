@@ -1,5 +1,6 @@
-"""ddg-mcp replacement — free DuckDuckGo search via ddgs library."""
-import json, asyncio
+"""ddg-mcp replacement — free DuckDuckGo search via vendored ddgs library."""
+import os, sys, json, asyncio
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from ddgs import DDGS
 from mcp.server.mcpserver import MCPServer
 
