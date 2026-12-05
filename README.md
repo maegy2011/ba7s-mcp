@@ -1,59 +1,77 @@
 <div align="center">
 
-<img src="https://duckduckgo.com/assets/logo_header.v108.svg" alt="DuckDuckGo" width="200"/>
+# 🦆 ddg-mcp
 
-# 🦆 ddg-mcp (fixed)
-
-### Free DuckDuckGo Search MCP Server — 100% Free, No API Keys 🔑❌
+### Free Metasearch MCP Server — 15 Engines, Zero API Keys
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=)](https://modelcontextprotocol.io)
+[![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
 
-**🔍 Search the web privately through DuckDuckGo — right from your AI assistant!**
+**Search the web, images, news & video — right from your AI assistant. No API keys. No tracking. No external search dependency.**
 
-[English](#-english) • [العربية](#-العربية) • [Español](#-español) • [Français](#-français) • [Deutsch](#-deutsch) • [中文](#-中文) • [日本語](#-日本語) • [Português](#-português) • [Русский](#-русский) • [Türkçe](#-türkçe)
+[Features](#-features) • [Tools](#️-tools) • [Install](#-installation) • [MCP](#️-mcp-setup) • [CLI](#-cli) • [API](#-api-server) • [Proxy](#-proxy--privacy) • [Cache](#-cache)
 
 </div>
 
 ---
 
+## ✨ Features
+
+- 🆓 **100% free** — no API keys, no sign-up, no quotas
+- 📦 **Self-contained** — search library vendored in-repo, zero `ddgs` PyPI dependency
+- 🔍 **15 live engines** — bing, brave, duckduckgo, grokipedia, mojeek, startpage, wikipedia, yahoo, yandex (text) + images/news/videos
+- 🎬 **YouTube fallback** — video search auto-falls back to direct YouTube via `yt-dlp` when DDG rate-limits
+- 🔒 **Privacy-ready** — proxy (URL/parts/auth), Tor, and env-var config on every tool
+- ⚡ **Fast** — thread-safe TTL cache (0.4s → 0.0s on repeat queries) + cache management tools
+- 🛠️ **3 interfaces** — MCP server, CLI, and REST API from one codebase
+
 ## 🛠️ Tools
 
 | Icon | Tool | Description |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | 🌐 Web/text search (9 backends + proxy/timeout) |
-| 🖼️ | `ddg_image_search` | 🖼️ Image search (filters + proxy/timeout) |
-| 🎬 | `ddg_video_search` | 🎥 Video search (DDG + YouTube fallback, filters + proxy/timeout) |
-| 📰 | `ddg_news_search` | 📢 News search (proxy/timeout) |
-| 🔗 | `ddg_extract` | 📄 Extract content from any URL |
+| 📝 | `ddg_text_search` | Web search — 9 backends, region/safesearch/timelimit/page/backend filters |
+| 🖼️ | `ddg_image_search` | Image search — size/color/type/layout/license filters |
+| 🎬 | `ddg_video_search` | Video search — DDG + auto YouTube fallback (`source` param) |
+| 📰 | `ddg_news_search` | News search — timelimit (d/w/m) for recency |
+| 🔗 | `ddg_extract` | Extract clean content from any URL (5 formats) |
+| 📊 | `ddg_cache_stats` | Cache entries, TTL, max size |
+| 🧹 | `ddg_cache_clear` | Clear all cached results |
 
----
+Every search tool accepts: `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`.
 
-## 🇬🇧 English
-
-The original [`ddg-mcp`](https://mcp.so/servers/ddg-mcp) PyPI package (v0.1.x) is **broken** with modern `mcp` library versions (`Server has no attribute list_tools`). This is a clean rewrite using `mcp>=2.x` + [`ddgs`](https://pypi.org/project/ddgs/).
-
-### ✨ Features
-- 🆓 100% free — no API keys, no sign-up
-- 🔒 Private — powered by DuckDuckGo, no tracking
-- ⚡ Fast — lightweight, single-file server
-- 🛠️ 6 search tools out of the box
-
-### 📦 Installation
+## 📦 Installation
 
 ```bash
+git clone https://github.com/maegy2011/ddg-mcp.git
+cd ddg-mcp
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -r requirements.txt
 ```
 
-### 💻 CLI Usage
+## ⚙️ MCP Setup
+
+**Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ddg-mcp": {
+      "command": "/path/to/ddg-mcp/.venv/bin/python",
+      "args": ["/path/to/ddg-mcp/server.py"]
+    }
+  }
+}
+```
+
+**OpenClaw** (`openclaw.json`): same format ☝️
+
+## 💻 CLI
 
 ```bash
 source .venv/bin/activate
-pip install -r requirements.txt  # includes yt-dlp for video fallback
 
 ddgs version
 ddgs text -q "Cairo" -m 5
@@ -64,28 +82,21 @@ ddgs extract -u "https://example.com"
 
 # save to CSV/JSON
 ddgs text -q "Cairo" -m 5 -o results.json
-ddgs news -q "Egypt" -m 5 -o results.csv
 
 # with proxy
 ddgs text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
-### 🌐 API Server
+## 🌐 API Server
 
 ```bash
 source .venv/bin/activate
 
-# foreground
-python run_api.py
-
-# background
-python run_api.py -d
-
-# custom host/port
+python run_api.py          # foreground
+python run_api.py -d       # background
+python run_api.py -s       # stop background
 python run_api.py --host 127.0.0.1 --port 9000
 ```
-
-Endpoints (`/docs` for Swagger UI):
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -93,195 +104,79 @@ Endpoints (`/docs` for Swagger UI):
 | POST/GET | `/search/text` | Web search |
 | POST/GET | `/search/images` | Image search |
 | POST/GET | `/search/news` | News search |
-| POST/GET | `/search/videos` | Video search |
+| POST/GET | `/search/videos` | Video search (DDG + YouTube fallback) |
 | POST/GET | `/extract` | URL content extraction |
 
-### ⚙️ Configuration
+Full Swagger UI at `/docs` when running.
 
-**OpenClaw** (`openclaw.json`):
-```json
-{
-  "mcpServers": {
-    "ddg-mcp": {
-      "command": "python3",
-      "args": ["/path/to/server.py"]
-    }
-  }
-}
+## 🔒 Proxy & Privacy
+
+Every search tool supports four proxy modes:
+
+```python
+# 1. Full URL (any tool)
+ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+
+# 2. Parts (keeps credentials out of call logs)
+ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+                proxy_user="u", proxy_pass="env")  # reads DDG_PROXY_PASS
+
+# 3. Tor
+ddg_text_search("query", use_tor=True)  # or proxy="tb"
+
+# 4. Environment (zero per-call config)
+export DDGS_PROXY="socks5h://127.0.0.1:9150"       # full URL
+# or
+export DDG_PROXY_HOST="myserver.com"                 # parts
+export DDG_PROXY_PORT="8080"
+export DDG_PROXY_USER="user"
+export DDG_PROXY_PASS="secret"                       # API-key style
+export DDG_USE_TOR="1"                               # Tor for everything
 ```
 
-**Claude Desktop** (`claude_desktop_config.json`): same format ☝️
+Priority: explicit URL → parts → Tor flag → env vars → direct.
 
----
+## ⚡ Cache
 
-## 🇪🇬 العربية
+Thread-safe in-memory TTL cache on all tools:
 
-حزمة `ddg-mcp` الأصلية **مكسورة** مع مكتبة `mcp` الحديثة. دي نسخة مُعاد كتابتها بالكامل باستخدام `mcp>=2.x` + `ddgs`.
-
-### ✨ المميزات
-- 🆓 مجاني 100% — بدون API keys
-- 🔒 خصوصية — مدعوم من DuckDuckGo بدون تتبع
-- ⚡ سريع — سيرفر خفيف في ملف واحد
-- 🛠️ 4 أدوات بحث جاهزة
-
-### 📦 التثبيت
+```python
+ddg_text_search("query")                    # cached 1h by default
+ddg_text_search("query", use_cache=False)   # fresh, bypass cache
+ddg_cache_stats()                           # entries, TTL, max
+ddg_cache_clear()                           # wipe cache
+```
 
 ```bash
-pip install ddgs "mcp>=2"
+export DDG_CACHE_TTL="1800"   # 30 min (default 3600)
+export DDG_CACHE_MAX="1000"   # entries (default 500)
+export DDG_CACHE_TTL="0"      # disable globally
 ```
 
----
+Cache keys are SHA256-hashed — credentials never stored in plaintext.
 
-## 🇪🇸 Español
+## 🏗️ Architecture
 
-El paquete original `ddg-mcp` está **roto** con las versiones modernas de `mcp`. Esta es una reescritura limpia.
-
-### ✨ Características
-- 🆓 100% gratis — sin claves API
-- 🔒 Privado — con DuckDuckGo, sin rastreo
-- ⚡ Rápido — servidor ligero de un solo archivo
-- 🛠️ 4 herramientas de búsqueda
-
-### 📦 Instalación
-
-```bash
-pip install ddgs "mcp>=2"
+```
+ddg-mcp/
+├── server.py          # MCP server (7 tools, cache, proxy, YouTube fallback)
+├── run_api.py         # REST API launcher (foreground/background)
+├── ddgs_cli.py        # CLI entry point
+├── vendor/ddgs/       # Vendored search library (MIT, self-contained)
+├── requirements.txt   # mcp, primp, lxml, click, fastapi, uvicorn, yt-dlp
+└── pyproject.toml     # pip-installable (ddgs command)
 ```
 
----
+No `ddgs` PyPI dependency — the library lives in `vendor/` with full attribution in [LICENSE-ddgs.md](LICENSE-ddgs.md).
 
-## 🇫🇷 Français
+## 📄 License
 
-Le package original `ddg-mcp` est **cassé** avec les versions modernes de `mcp`. Réécriture propre ici.
-
-### ✨ Fonctionnalités
-- 🆓 100% gratuit — sans clés API
-- 🔒 Privé — via DuckDuckGo, sans suivi
-- ⚡ Rapide — serveur léger en un seul fichier
-- 🛠️ 4 outils de recherche
-
-### 📦 Installation
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇩🇪 Deutsch
-
-Das ursprüngliche `ddg-mcp`-Paket ist mit modernen `mcp`-Versionen **kaputt**. Saubere Neuimplementierung.
-
-### ✨ Funktionen
-- 🆓 100% kostenlos — keine API-Schlüssel
-- 🔒 Privat — über DuckDuckGo, ohne Tracking
-- ⚡ Schnell — leichtgewichtiger Server in einer Datei
-- 🛠️ 4 Suchwerkzeuge
-
-### 📦 Installation
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇨🇳 中文
-
-原始的 `ddg-mcp` 包与现代 `mcp` 库**不兼容**。这是使用 `mcp>=2.x` + `ddgs` 的干净重写版。
-
-### ✨ 特性
-- 🆓 100% 免费 — 无需 API 密钥
-- 🔒 隐私 — 由 DuckDuckGo 驱动，无追踪
-- ⚡ 快速 — 轻量级单文件服务器
-- 🛠️ 开箱即用 4 种搜索工具
-
-### 📦 安装
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇯🇵 日本語
-
-オリジナルの `ddg-mcp` パッケージは最新の `mcp` ライブラリでは**動作しません**。`mcp>=2.x` + `ddgs` によるクリーンな書き直し版です。
-
-### ✨ 機能
-- 🆓 100%無料 — APIキー不要
-- 🔒 プライベート — DuckDuckGo搭載、追跡なし
-- ⚡ 高速 — 軽量シングルファイルサーバー
-- 🛠️ 4つの検索ツール
-
-### 📦 インストール
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇧🇷 Português
-
-O pacote original `ddg-mcp` está **quebrado** com versões modernas do `mcp`. Reescrita limpa aqui.
-
-### ✨ Recursos
-- 🆓 100% grátis — sem chaves de API
-- 🔒 Privado — via DuckDuckGo, sem rastreamento
-- ⚡ Rápido — servidor leve em arquivo único
-- 🛠️ 4 ferramentas de busca
-
-### 📦 Instalação
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇷🇺 Русский
-
-Оригинальный пакет `ddg-mcp` **сломан** с современными версиями `mcp`. Чистая переписанная версия.
-
-### ✨ Возможности
-- 🆓 100% бесплатно — без API-ключей
-- 🔒 Приватно — на DuckDuckGo, без слежки
-- ⚡ Быстро — лёгкий сервер в одном файле
-- 🛠️ 4 поисковых инструмента
-
-### 📦 Установка
-
-```bash
-pip install ddgs "mcp>=2"
-```
-
----
-
-## 🇹🇷 Türkçe
-
-Orijinal `ddg-mcp` paketi modern `mcp` sürümleriyle **bozuk**. Temiz yeniden yazım.
-
-### ✨ Özellikler
-- 🆓 %100 ücretsiz — API anahtarı yok
-- 🔒 Gizli — DuckDuckGo destekli, izleme yok
-- ⚡ Hızlı — tek dosyalık hafif sunucu
-- 🛠️ 4 arama aracı
-
-### 📦 Kurulum
-
-```bash
-pip install ddgs "mcp>=2"
-```
+MIT — see [LICENSE](LICENSE). Vendored `ddgs` © deedy5 (MIT) — see [LICENSE-ddgs.md](LICENSE-ddgs.md).
 
 ---
 
 <div align="center">
 
-### 🦆🔍 Made with ❤️ for private search
-
-<img src="https://duckduckgo.com/assets/logo_header.v108.svg" alt="DuckDuckGo" width="120"/>
-
-**MIT License** 📄
+**🦆🔍 Made with ❤️ for private search**
 
 </div>
