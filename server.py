@@ -65,12 +65,6 @@ def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
         page=page, backend=backend))
 
 @mcp.tool()
-def ddg_book_search(query: str, max_results: int = 10,
-    proxy: str | None = None, timeout: int = 10) -> str:
-    """Book search via Anna's Archive."""
-    return _out(_run("books", query, max_results, proxy=proxy, timeout=timeout))
-
-@mcp.tool()
 def ddg_extract(url: str, fmt: str = "text_markdown",
     proxy: str | None = None, timeout: int = 10) -> str:
     """Extract content from any URL. fmt: text_markdown/text_plain/text_rich/text/content."""

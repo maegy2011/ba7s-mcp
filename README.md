@@ -27,7 +27,6 @@
 | 🖼️ | `ddg_image_search` | 🖼️ Image search (filters + proxy/timeout) |
 | 🎬 | `ddg_video_search` | 🎥 Video search (filters + proxy/timeout) |
 | 📰 | `ddg_news_search` | 📢 News search (proxy/timeout) |
-| 📚 | `ddg_book_search` | 📖 Book search via Anna's Archive |
 | 🔗 | `ddg_extract` | 📄 Extract content from any URL |
 
 ---
@@ -60,7 +59,6 @@ ddgs text -q "Cairo" -m 5
 ddgs images -q "pyramids" -m 3
 ddgs videos -q "documentary" -m 3
 ddgs news -q "Egypt" -m 5
-ddgs books -q "python" -m 3
 ddgs extract -u "https://example.com"
 
 # save to CSV/JSON
