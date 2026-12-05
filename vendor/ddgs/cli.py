@@ -563,7 +563,7 @@ def api(detach: bool, stop: bool, host: str, port: int, reload: bool, proxy: str
     """Start/stop the DDGS API server.
 
     Starts a FastAPI server with REST endpoints for search tools.
-    Supports text, image, news, video, and book search.
+    Supports text, image, news, and video search.
 
     Examples:
         ddgs api              # Start server in foreground

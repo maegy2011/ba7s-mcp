@@ -69,6 +69,32 @@ ddgs news -q "Egypt" -m 5 -o results.csv
 ddgs text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
+### 🌐 API Server
+
+```bash
+source .venv/bin/activate
+
+# foreground
+python run_api.py
+
+# background
+python run_api.py -d
+
+# custom host/port
+python run_api.py --host 127.0.0.1 --port 9000
+```
+
+Endpoints (`/docs` for Swagger UI):
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Health check |
+| POST/GET | `/search/text` | Web search |
+| POST/GET | `/search/images` | Image search |
+| POST/GET | `/search/news` | News search |
+| POST/GET | `/search/videos` | Video search |
+| POST/GET | `/extract` | URL content extraction |
+
 ### ⚙️ Configuration
 
 **OpenClaw** (`openclaw.json`):

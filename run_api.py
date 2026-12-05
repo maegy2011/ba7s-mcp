@@ -1,0 +1,29 @@
+"""Run the vendored ddgs API server (foreground or detached)."""
+import os, sys, subprocess
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
+
+import argparse
+
+parser = argparse.ArgumentParser(description="ddg-mcp API server")
+parser.add_argument("--host", default="127.0.0.1")
+parser.add_argument("--port", type=int, default=4479)
+parser.add_argument("-d", "--detach", action="store_true", help="run in background")
+args = parser.parse_args()
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PID_FILE = os.path.join(HERE, ".api.pid")
+
+if args.detach:
+    cmd = [sys.executable, os.path.abspath(__file__),
+           "--host", args.host, "--port", str(args.port)]
+    env = {**os.environ, "PYTHONPATH": os.path.join(HERE, "vendor") + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, env=env,
+                         start_new_session=True)
+    open(PID_FILE, "w").write(str(p.pid))
+    print(f"API server started on http://{args.host}:{args.port} (PID: {p.pid})")
+else:
+    import uvicorn
+    from ddgs.api_server.api import app
+    uvicorn.run(app, host=args.host, port=args.port)
