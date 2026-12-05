@@ -22,7 +22,6 @@ from .duckduckgo import Duckduckgo
 from .duckduckgo_images import DuckduckgoImages
 from .duckduckgo_news import DuckduckgoNews
 from .duckduckgo_videos import DuckduckgoVideos
-from .google import Google
 from .mojeek import Mojeek
 from .wikipedia import Wikipedia
 from .yahoo import Yahoo
@@ -33,7 +32,6 @@ ENGINES: dict[str, dict[str, type[BaseSearchEngine[Any]]]] = {
         "bing": Bing,
         "brave": Brave,
         "duckduckgo": Duckduckgo,  # bing
-        "google": Google,
         "mojeek": Mojeek,
         "yahoo": Yahoo,  # bing
         "yandex": Yandex,
