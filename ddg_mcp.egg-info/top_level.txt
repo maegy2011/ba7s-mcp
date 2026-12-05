@@ -1,2 +1,0 @@
-ddgs_cli
-server
