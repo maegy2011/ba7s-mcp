@@ -87,18 +87,6 @@ class VideosResult(BaseResult):
     uploader: str = ""
 
 
-@dataclass
-class BooksResult(BaseResult):
-    """Book search result."""
-
-    title: str = ""
-    author: str = ""
-    publisher: str = ""
-    info: str = ""
-    url: str = ""
-    thumbnail: str = ""
-
-
 class ResultsAggregator(ABC, Generic[T]):
     """Aggregates incoming results.
 

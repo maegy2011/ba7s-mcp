@@ -10,7 +10,7 @@ from lxml import html
 from lxml.etree import HTMLParser as LHTMLParser
 
 from .http_client import HttpClient
-from .results import BooksResult, ImagesResult, NewsResult, TextResult, VideosResult
+from .results import ImagesResult, NewsResult, TextResult, VideosResult
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -19,8 +19,8 @@ T = TypeVar("T")
 class BaseSearchEngine(ABC, Generic[T]):
     """Abstract base class for all search-engine backends."""
 
-    name: ClassVar[str]  # unique key, e.g. "google"
-    category: ClassVar[Literal["text", "images", "videos", "news", "books"]]
+    name: ClassVar[str]  # unique key, e.g. "brave"
+    category: ClassVar[Literal["text", "images", "videos", "news"]]
     provider: ClassVar[str]  # source of the search results (e.g. "bing" for DuckDuckgo)
     disabled: ClassVar[bool] = False  # if True, the engine is disabled
     priority: ClassVar[float] = 1
@@ -45,7 +45,6 @@ class BaseSearchEngine(ABC, Generic[T]):
             "images": ImagesResult,
             "videos": VideosResult,
             "news": NewsResult,
-            "books": BooksResult,
         }
         return categories[self.category]
 

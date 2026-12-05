@@ -197,36 +197,6 @@ async def search_videos(
 
 
 @mcp.tool()
-async def search_books(
-    query: str,
-    max_results: int = 10,
-    page: int = 1,
-    backend: str = "auto",
-) -> list[dict[str, Any]]:
-    """Perform a book search using DDGS.
-
-    Args:
-        query: Books search query string
-        max_results: Maximum number of results to return
-        page: Page number of results
-        backend: Search backend (auto, or specific engine)
-
-    Returns:
-        List of book search results with title, author, and metadata
-
-    """
-    results = await asyncio.to_thread(
-        lambda: DDGS(proxy=_expand_proxy_tb_alias(os.environ.get("DDGS_PROXY"))).books(
-            query=query,
-            max_results=max_results,
-            page=page,
-            backend=backend,
-        )
-    )
-    return list(results)
-
-
-@mcp.tool()
 async def extract_content(url: str, fmt: str = "text_markdown") -> dict[str, str | bytes]:
     """Extract content from a URL.
 

@@ -239,10 +239,6 @@ class DDGS:
         """Perform a video search."""
         return self._search_sync("videos", query, **kwargs)
 
-    def books(self, query: str, **kwargs: Any) -> list[dict[str, Any]]:  # noqa: ANN401
-        """Perform a book search."""
-        return self._search_sync("books", query, **kwargs)
-
     def extract(self, url: str, fmt: str = "text_markdown") -> dict[str, str | bytes]:
         """Fetch a URL and extract its content.
 

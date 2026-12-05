@@ -102,15 +102,6 @@ class VideosSearchRequest(BaseModel):
     license_videos: str | None = Field(None, description="Video license (creativeCommon, youtube)")
 
 
-class BooksSearchRequest(BaseModel):
-    """Request model for book search operations."""
-
-    query: str = Field(..., description="Books search query")
-    max_results: int | None = Field(10, description="Maximum number of results to return")
-    page: int = Field(1, description="Page number of results")
-    backend: str = Field("auto", description="Search backend (auto, or specific engine)")
-
-
 class ExtractRequest(BaseModel):
     """Request model for URL content extraction."""
 
@@ -374,49 +365,6 @@ async def search_videos_get(
     except Exception as e:
         logger.warning("Error in video search (GET): %s", e)
         raise HTTPException(status_code=500, detail=f"Video search failed: {e!s}") from e
-
-
-@app.post("/search/books", response_model=SearchResponse)
-async def search_books(request: BooksSearchRequest) -> SearchResponse:
-    """Perform a book search."""
-    try:
-        results = await asyncio.to_thread(
-            lambda: _get_ddgs().books(
-                query=request.query,
-                max_results=request.max_results,
-                page=request.page,
-                backend=request.backend,
-            )
-        )
-
-        return SearchResponse(results=results)
-    except Exception as e:
-        logger.warning("Error in book search: %s", e)
-        raise HTTPException(status_code=500, detail=f"Book search failed: {e!s}") from e
-
-
-@app.get("/search/books", response_model=SearchResponse)
-async def search_books_get(
-    query: str,
-    max_results: int = 10,
-    page: int = 1,
-    backend: str = "auto",
-) -> SearchResponse:
-    """Perform a book search via GET request."""
-    try:
-        results = await asyncio.to_thread(
-            lambda: _get_ddgs().books(
-                query=query,
-                max_results=max_results,
-                page=page,
-                backend=backend,
-            )
-        )
-
-        return SearchResponse(results=results)
-    except Exception as e:
-        logger.warning("Error in book search (GET): %s", e)
-        raise HTTPException(status_code=500, detail=f"Book search failed: {e!s}") from e
 
 
 @app.post("/extract")
