@@ -198,7 +198,6 @@ def version() -> str:
             "bing",
             "brave",
             "duckduckgo",
-            "google",
             "grokipedia",
             "mojeek",
             "startpage",
