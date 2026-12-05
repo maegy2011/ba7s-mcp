@@ -23,10 +23,12 @@
 
 | Icon | Tool | Description |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | 🌐 Web/text search |
-| 🖼️ | `ddg_image_search` | 🖼️ Image search |
-| 🎬 | `ddg_video_search` | 🎥 Video search |
-| 📰 | `ddg_news_search` | 📢 News search |
+| 📝 | `ddg_text_search` | 🌐 Web/text search (9 backends + proxy/timeout) |
+| 🖼️ | `ddg_image_search` | 🖼️ Image search (filters + proxy/timeout) |
+| 🎬 | `ddg_video_search` | 🎥 Video search (filters + proxy/timeout) |
+| 📰 | `ddg_news_search` | 📢 News search (proxy/timeout) |
+| 📚 | `ddg_book_search` | 📖 Book search via Anna's Archive |
+| 🔗 | `ddg_extract` | 📄 Extract content from any URL |
 
 ---
 
@@ -38,12 +40,35 @@ The original [`ddg-mcp`](https://mcp.so/servers/ddg-mcp) PyPI package (v0.1.x) i
 - 🆓 100% free — no API keys, no sign-up
 - 🔒 Private — powered by DuckDuckGo, no tracking
 - ⚡ Fast — lightweight, single-file server
-- 🛠️ 4 search tools out of the box
+- 🛠️ 6 search tools out of the box
 
 ### 📦 Installation
 
 ```bash
-pip install ddgs "mcp>=2"
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+### 💻 CLI Usage
+
+```bash
+source .venv/bin/activate
+
+ddgs version
+ddgs text -q "Cairo" -m 5
+ddgs images -q "pyramids" -m 3
+ddgs videos -q "documentary" -m 3
+ddgs news -q "Egypt" -m 5
+ddgs books -q "python" -m 3
+ddgs extract -u "https://example.com"
+
+# save to CSV/JSON
+ddgs text -q "Cairo" -m 5 -o results.json
+ddgs news -q "Egypt" -m 5 -o results.csv
+
+# with proxy
+ddgs text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ### ⚙️ Configuration
