@@ -1,10 +1,33 @@
 """ddg-mcp — free metasearch MCP server (vendored ddgs, zero external search dependency)."""
-import os, sys, json
+import os, sys, json, time, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from ddgs import DDGS
 from mcp.server.mcpserver import MCPServer
 
 mcp = MCPServer("ddg-mcp")
+
+# --- Simple TTL cache (in-memory) ---
+_CACHE: dict[str, tuple[float, str]] = {}
+CACHE_TTL = int(os.environ.get("DDG_CACHE_TTL", "3600"))  # 1h default
+CACHE_MAX = int(os.environ.get("DDG_CACHE_MAX", "500"))
+
+def _cache_key(category: str, query: str, params: dict) -> str:
+    raw = json.dumps({"c": category, "q": query, **params}, sort_keys=True)
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+def _cache_get(key: str) -> str | None:
+    if key in _CACHE:
+        ts, val = _CACHE[key]
+        if time.time() - ts < CACHE_TTL:
+            return val
+        del _CACHE[key]
+    return None
+
+def _cache_put(key: str, val: str) -> None:
+    if len(_CACHE) >= CACHE_MAX:
+        oldest = min(_CACHE, key=lambda k: _CACHE[k][0])
+        del _CACHE[oldest]
+    _CACHE[key] = (time.time(), val)
 
 def _out(results) -> str:
     return json.dumps(results, ensure_ascii=False, indent=2, default=str)[:12000]
@@ -18,6 +41,23 @@ def _run(category: str, query: str, max_results: int,
     with _ddgs(proxy, timeout) as d:
         fn = getattr(d, category)
         return list(fn(query, max_results=min(max_results, 50), **kwargs))
+
+def _cached(category: str, query: str, max_results: int,
+            use_cache: bool = True,
+            proxy: str | None = None, timeout: int = 10,
+            **kwargs) -> str:
+    """Run with optional TTL cache + proxy pool. Returns JSON string."""
+    params = {k: v for k, v in dict(kwargs, max_results=max_results,
+              proxy=proxy, timeout=timeout).items() if v is not None}
+    key = _cache_key(category, query, params) if use_cache else None
+    if key:
+        if hit := _cache_get(key):
+            return hit
+    result = _out(_run(category, query, max_results, proxy=proxy,
+                       timeout=timeout, **kwargs))
+    if key:
+        _cache_put(key, result)
+    return result
 
 def _yt_fallback(query: str, max_results: int,
                  proxy: str | None = None, timeout: int = 10) -> list[dict]:
@@ -56,11 +96,13 @@ def _yt_fallback(query: str, max_results: int,
 def ddg_text_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
-    proxy: str | None = None, timeout: int = 10) -> str:
-    """Web/text search across 9 backends (bing, brave, duckduckgo, mojeek, startpage, yandex, yahoo, wikipedia, grokipedia). proxy: http/https/socks5 URL or tb alias. timeout: seconds per request."""
-    return _out(_run("text", query, max_results, proxy=proxy, timeout=timeout,
+    proxy: str | None = None, timeout: int = 10,
+    use_cache: bool = True) -> str:
+    """Web/text search across 9 backends. proxy: explicit URL or tb alias. use_cache: TTL cache (1h default)."""
+    return _cached("text", query, max_results, use_cache=use_cache,
+        proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
-        page=page, backend=backend))
+        page=page, backend=backend)
 
 @mcp.tool()
 def ddg_image_search(query: str, max_results: int = 10, region: str = "us-en",
@@ -68,12 +110,14 @@ def ddg_image_search(query: str, max_results: int = 10, region: str = "us-en",
     page: int = 1, backend: str = "auto", size: str | None = None,
     color: str | None = None, type_image: str | None = None,
     layout: str | None = None, license_image: str | None = None,
-    proxy: str | None = None, timeout: int = 10) -> str:
-    """Image search (bing, duckduckgo). Filters: size (Small/Medium/Large/Wallpaper), color, type_image (photo/clipart/gif/transparent/line), layout (Square/Tall/Wide), license_image."""
-    return _out(_run("images", query, max_results, proxy=proxy, timeout=timeout,
+    proxy: str | None = None, timeout: int = 10,
+    use_cache: bool = True) -> str:
+    """Image search (bing, duckduckgo). Filters: size/color/type_image/layout/license_image."""
+    return _cached("images", query, max_results, use_cache=use_cache,
+        proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
         page=page, backend=backend, size=size, color=color,
-        type_image=type_image, layout=layout, license_image=license_image))
+        type_image=type_image, layout=layout, license_image=license_image)
 
 @mcp.tool()
 def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
@@ -81,36 +125,61 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
     page: int = 1, backend: str = "auto", resolution: str | None = None,
     duration: str | None = None, license_videos: str | None = None,
     proxy: str | None = None, timeout: int = 10,
-    source: str = "auto") -> str:
-    """Video search. source: auto (DDG first, YouTube fallback) | ddg (DDG only) | youtube (yt-dlp direct). Filters: resolution (high/standart), duration (short/medium/long), license_videos (creativeCommon/youtube)."""
+    source: str = "auto",
+    use_cache: bool = True) -> str:
+    """Video search. source: auto (DDG->YouTube) | ddg | youtube."""
+    params = dict(region=region, safesearch=safesearch, timelimit=timelimit,
+        page=page, backend=backend, resolution=resolution,
+        duration=duration, license_videos=license_videos,
+        source=source, max_results=max_results, proxy=proxy, timeout=timeout)
+    params = {k: v for k, v in params.items() if v is not None}
+    key = _cache_key("videos", query, params) if use_cache else None
+    if key:
+        if hit := _cache_get(key):
+            return hit
+    eff_proxy = proxy
     if source == "youtube":
-        return _out(_yt_fallback(query, max_results, proxy=proxy, timeout=timeout))
-    try:
-        return _out(_run("videos", query, max_results, proxy=proxy, timeout=timeout,
-            region=region, safesearch=safesearch, timelimit=timelimit,
-            page=page, backend=backend, resolution=resolution,
-            duration=duration, license_videos=license_videos))
-    except Exception:
-        if source == "ddg":
-            raise
-        return _out(_yt_fallback(query, max_results, proxy=proxy, timeout=timeout))
+        result = _out(_yt_fallback(query, max_results, proxy=eff_proxy, timeout=timeout))
+    else:
+        try:
+            result = _out(_run("videos", query, max_results, proxy=eff_proxy, timeout=timeout,
+                region=region, safesearch=safesearch, timelimit=timelimit,
+                page=page, backend=backend, resolution=resolution,
+                duration=duration, license_videos=license_videos))
+        except Exception:
+            if source == "ddg":
+                raise
+            result = _out(_yt_fallback(query, max_results, proxy=eff_proxy, timeout=timeout))
+    if key:
+        _cache_put(key, result)
+    return result
 
 @mcp.tool()
 def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
-    proxy: str | None = None, timeout: int = 10) -> str:
+    proxy: str | None = None, timeout: int = 10,
+    use_cache: bool = True) -> str:
     """News search across bing, duckduckgo, yahoo. timelimit: d/w/m for recency."""
-    return _out(_run("news", query, max_results, proxy=proxy, timeout=timeout,
+    return _cached("news", query, max_results, use_cache=use_cache,
+        proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
-        page=page, backend=backend))
+        page=page, backend=backend)
 
 @mcp.tool()
 def ddg_extract(url: str, fmt: str = "text_markdown",
-    proxy: str | None = None, timeout: int = 10) -> str:
+    proxy: str | None = None, timeout: int = 10,
+    use_cache: bool = True) -> str:
     """Extract content from any URL. fmt: text_markdown/text_plain/text_rich/text/content."""
+    key = _cache_key("extract", url, {"fmt": fmt}) if use_cache else None
+    if key:
+        if hit := _cache_get(key):
+            return hit
     with _ddgs(proxy, timeout) as d:
-        return _out(d.extract(url, fmt=fmt))
+        result = _out(d.extract(url, fmt=fmt))
+    if key:
+        _cache_put(key, result)
+    return result
 
 if __name__ == "__main__":
     mcp.run()
