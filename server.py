@@ -32,11 +32,67 @@ def _cache_put(key: str, val: str) -> None:
 def _out(results) -> str:
     return json.dumps(results, ensure_ascii=False, indent=2, default=str)[:12000]
 
+# --- Proxy builder: URL parts + Tor + env ---
+def _build_proxy(proxy: str | None = None,
+                 proxy_host: str | None = None,
+                 proxy_port: int | None = None,
+                 proxy_user: str | None = None,
+                 proxy_pass: str | None = None,
+                 proxy_scheme: str = "http",
+                 use_tor: bool = False) -> str | None:
+    """Resolve proxy from explicit parts, Tor flag, full URL, or env vars.
+
+    Priority: full proxy URL > host/port parts > use_tor > DDGS_PROXY env.
+    Returns None if nothing configured.
+    """
+    if proxy:
+        # 'tb' alias = local Tor
+        if proxy == "tb":
+            return "socks5h://127.0.0.1:9150"
+        return proxy
+    if proxy_host and proxy_port:
+        auth = f"{proxy_user}:{proxy_pass}@" if proxy_user else ""
+        # proxy_pass may come from DDG_PROXY_PASS env (API key style)
+        return f"{proxy_scheme}://{auth}{proxy_host}:{proxy_port}"
+    if use_tor or os.environ.get("DDG_USE_TOR", "").lower() in ("1", "true", "yes"):
+        tor_host = os.environ.get("DDG_TOR_HOST", "127.0.0.1")
+        tor_port = os.environ.get("DDG_TOR_PORT", "9150")
+        return f"socks5h://{tor_host}:{tor_port}"
+    # env fallbacks: full URL, or parts
+    if env_url := os.environ.get("DDGS_PROXY") or os.environ.get("DDG_PROXY"):
+        return env_url
+    env_host = os.environ.get("DDG_PROXY_HOST")
+    env_port = os.environ.get("DDG_PROXY_PORT")
+    if env_host and env_port:
+        env_user = os.environ.get("DDG_PROXY_USER", "")
+        env_pass = os.environ.get("DDG_PROXY_PASS", "")
+        auth = f"{env_user}:{env_pass}@" if env_user else ""
+        scheme = os.environ.get("DDG_PROXY_SCHEME", "http")
+        return f"{scheme}://{auth}{env_host}:{env_port}"
+    return None
+
+def _resolve_proxy(proxy: str | None, proxy_host: str | None,
+                   proxy_port: int | None, proxy_user: str | None,
+                   proxy_pass: str | None, proxy_scheme: str,
+                   use_tor: bool) -> str | None:
+    if proxy_pass == "env":
+        proxy_pass = os.environ.get("DDG_PROXY_PASS")
+    return _build_proxy(proxy, proxy_host, proxy_port,
+                        proxy_user, proxy_pass, proxy_scheme, use_tor)
+
+_PROXY_PARAMS = """proxy: full proxy URL (http/https/socks5) or 'tb' for Tor.
+    proxy_host/proxy_port/proxy_user/proxy_pass: build URL from parts
+    (proxy_pass='env' reads DDG_PROXY_PASS). proxy_scheme: http/https/socks5/socks5h.
+    use_tor: route via Tor (DDG_TOR_HOST/PORT env, default 127.0.0.1:9150)."""
+
 def _ddgs(proxy: str | None, timeout: int) -> DDGS:
     return DDGS(proxy=proxy, timeout=timeout)
 
 def _run(category: str, query: str, max_results: int,
-         proxy: str | None = None, timeout: int = 10, **kwargs):
+         proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False, **kwargs):
     kwargs = {k: v for k, v in kwargs.items() if v is not None}
     with _ddgs(proxy, timeout) as d:
         fn = getattr(d, category)
@@ -44,7 +100,10 @@ def _run(category: str, query: str, max_results: int,
 
 def _cached(category: str, query: str, max_results: int,
             use_cache: bool = True,
-            proxy: str | None = None, timeout: int = 10,
+            proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
             **kwargs) -> str:
     """Run with optional TTL cache + proxy pool. Returns JSON string."""
     params = {k: v for k, v in dict(kwargs, max_results=max_results,
@@ -96,9 +155,13 @@ def _yt_fallback(query: str, max_results: int,
 def ddg_text_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
-    proxy: str | None = None, timeout: int = 10,
+    proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
     use_cache: bool = True) -> str:
     """Web/text search across 9 backends. proxy: explicit URL or tb alias. use_cache: TTL cache (1h default)."""
+    proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     return _cached("text", query, max_results, use_cache=use_cache,
         proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
@@ -110,9 +173,13 @@ def ddg_image_search(query: str, max_results: int = 10, region: str = "us-en",
     page: int = 1, backend: str = "auto", size: str | None = None,
     color: str | None = None, type_image: str | None = None,
     layout: str | None = None, license_image: str | None = None,
-    proxy: str | None = None, timeout: int = 10,
+    proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
     use_cache: bool = True) -> str:
     """Image search (bing, duckduckgo). Filters: size/color/type_image/layout/license_image."""
+    proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     return _cached("images", query, max_results, use_cache=use_cache,
         proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
@@ -124,7 +191,10 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto", resolution: str | None = None,
     duration: str | None = None, license_videos: str | None = None,
-    proxy: str | None = None, timeout: int = 10,
+    proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
     source: str = "auto",
     use_cache: bool = True) -> str:
     """Video search. source: auto (DDG->YouTube) | ddg | youtube."""
@@ -137,7 +207,7 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
     if key:
         if hit := _cache_get(key):
             return hit
-    eff_proxy = proxy
+    eff_proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     if source == "youtube":
         result = _out(_yt_fallback(query, max_results, proxy=eff_proxy, timeout=timeout))
     else:
@@ -158,9 +228,13 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
 def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
-    proxy: str | None = None, timeout: int = 10,
+    proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
     use_cache: bool = True) -> str:
     """News search across bing, duckduckgo, yahoo. timelimit: d/w/m for recency."""
+    proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     return _cached("news", query, max_results, use_cache=use_cache,
         proxy=proxy, timeout=timeout,
         region=region, safesearch=safesearch, timelimit=timelimit,
@@ -168,10 +242,14 @@ def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
 
 @mcp.tool()
 def ddg_extract(url: str, fmt: str = "text_markdown",
-    proxy: str | None = None, timeout: int = 10,
+    proxy: str | None = None,     timeout: int = 10,
+    proxy_host: str | None = None, proxy_port: int | None = None,
+    proxy_user: str | None = None, proxy_pass: str | None = None,
+    proxy_scheme: str = "http", use_tor: bool = False,
     use_cache: bool = True) -> str:
     """Extract content from any URL. fmt: text_markdown/text_plain/text_rich/text/content."""
-    key = _cache_key("extract", url, {"fmt": fmt}) if use_cache else None
+    proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
+    key = _cache_key("extract", url, {"fmt": fmt, "proxy": proxy}) if use_cache else None
     if key:
         if hit := _cache_get(key):
             return hit
