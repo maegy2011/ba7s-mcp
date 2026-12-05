@@ -1,5 +1,5 @@
 """ddg-mcp — free metasearch MCP server (vendored ddgs, zero external search dependency)."""
-import os, sys, json, time, hashlib
+import os, sys, json, time, hashlib, threading
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from ddgs import DDGS
 from mcp.server.mcpserver import MCPServer
@@ -8,26 +8,38 @@ mcp = MCPServer("ddg-mcp")
 
 # --- Simple TTL cache (in-memory) ---
 _CACHE: dict[str, tuple[float, str]] = {}
+_CACHE_LOCK = threading.Lock()
 CACHE_TTL = int(os.environ.get("DDG_CACHE_TTL", "3600"))  # 1h default
 CACHE_MAX = int(os.environ.get("DDG_CACHE_MAX", "500"))
+# Set DDG_CACHE_TTL=0 or DDG_CACHE_MAX=0 to disable cache globally
 
 def _cache_key(category: str, query: str, params: dict) -> str:
     raw = json.dumps({"c": category, "q": query, **params}, sort_keys=True)
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 def _cache_get(key: str) -> str | None:
-    if key in _CACHE:
-        ts, val = _CACHE[key]
-        if time.time() - ts < CACHE_TTL:
-            return val
-        del _CACHE[key]
+    if CACHE_MAX <= 0 or CACHE_TTL <= 0:
+        return None
+    with _CACHE_LOCK:
+        if key in _CACHE:
+            ts, val = _CACHE[key]
+            if time.time() - ts < CACHE_TTL:
+                return val
+            del _CACHE[key]
     return None
 
 def _cache_put(key: str, val: str) -> None:
-    if len(_CACHE) >= CACHE_MAX:
-        oldest = min(_CACHE, key=lambda k: _CACHE[k][0])
-        del _CACHE[oldest]
-    _CACHE[key] = (time.time(), val)
+    if CACHE_MAX <= 0 or CACHE_TTL <= 0:
+        return
+    with _CACHE_LOCK:
+        if len(_CACHE) >= CACHE_MAX:
+            oldest = min(_CACHE, key=lambda k: _CACHE[k][0])
+            del _CACHE[oldest]
+        _CACHE[key] = (time.time(), val)
+
+def _cache_stats() -> dict:
+    with _CACHE_LOCK:
+        return {"entries": len(_CACHE), "max": CACHE_MAX, "ttl": CACHE_TTL}
 
 def _out(results) -> str:
     return json.dumps(results, ensure_ascii=False, indent=2, default=str)[:12000]
@@ -80,19 +92,11 @@ def _resolve_proxy(proxy: str | None, proxy_host: str | None,
     return _build_proxy(proxy, proxy_host, proxy_port,
                         proxy_user, proxy_pass, proxy_scheme, use_tor)
 
-_PROXY_PARAMS = """proxy: full proxy URL (http/https/socks5) or 'tb' for Tor.
-    proxy_host/proxy_port/proxy_user/proxy_pass: build URL from parts
-    (proxy_pass='env' reads DDG_PROXY_PASS). proxy_scheme: http/https/socks5/socks5h.
-    use_tor: route via Tor (DDG_TOR_HOST/PORT env, default 127.0.0.1:9150)."""
-
 def _ddgs(proxy: str | None, timeout: int) -> DDGS:
     return DDGS(proxy=proxy, timeout=timeout)
 
 def _run(category: str, query: str, max_results: int,
-         proxy: str | None = None,     timeout: int = 10,
-    proxy_host: str | None = None, proxy_port: int | None = None,
-    proxy_user: str | None = None, proxy_pass: str | None = None,
-    proxy_scheme: str = "http", use_tor: bool = False, **kwargs):
+         proxy: str | None = None, timeout: int = 10, **kwargs):
     kwargs = {k: v for k, v in kwargs.items() if v is not None}
     with _ddgs(proxy, timeout) as d:
         fn = getattr(d, category)
@@ -100,12 +104,9 @@ def _run(category: str, query: str, max_results: int,
 
 def _cached(category: str, query: str, max_results: int,
             use_cache: bool = True,
-            proxy: str | None = None,     timeout: int = 10,
-    proxy_host: str | None = None, proxy_port: int | None = None,
-    proxy_user: str | None = None, proxy_pass: str | None = None,
-    proxy_scheme: str = "http", use_tor: bool = False,
+            proxy: str | None = None, timeout: int = 10,
             **kwargs) -> str:
-    """Run with optional TTL cache + proxy pool. Returns JSON string."""
+    """Run with optional TTL cache. Returns JSON string."""
     params = {k: v for k, v in dict(kwargs, max_results=max_results,
               proxy=proxy, timeout=timeout).items() if v is not None}
     key = _cache_key(category, query, params) if use_cache else None
@@ -198,16 +199,16 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
     source: str = "auto",
     use_cache: bool = True) -> str:
     """Video search. source: auto (DDG->YouTube) | ddg | youtube."""
+    eff_proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     params = dict(region=region, safesearch=safesearch, timelimit=timelimit,
         page=page, backend=backend, resolution=resolution,
         duration=duration, license_videos=license_videos,
-        source=source, max_results=max_results, proxy=proxy, timeout=timeout)
+        source=source, max_results=max_results, proxy=eff_proxy, timeout=timeout)
     params = {k: v for k, v in params.items() if v is not None}
     key = _cache_key("videos", query, params) if use_cache else None
     if key:
         if hit := _cache_get(key):
             return hit
-    eff_proxy = _resolve_proxy(proxy, proxy_host, proxy_port, proxy_user, proxy_pass, proxy_scheme, use_tor)
     if source == "youtube":
         result = _out(_yt_fallback(query, max_results, proxy=eff_proxy, timeout=timeout))
     else:
@@ -258,6 +259,19 @@ def ddg_extract(url: str, fmt: str = "text_markdown",
     if key:
         _cache_put(key, result)
     return result
+
+@mcp.tool()
+def ddg_cache_stats() -> str:
+    """Show cache entries/TTL/max. No params."""
+    return _out(_cache_stats())
+
+@mcp.tool()
+def ddg_cache_clear() -> str:
+    """Clear all cached results. No params."""
+    with _CACHE_LOCK:
+        n = len(_CACHE)
+        _CACHE.clear()
+    return _out({"cleared": n})
 
 if __name__ == "__main__":
     mcp.run()
