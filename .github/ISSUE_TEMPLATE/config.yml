@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "💬 Questions & Discussions"
+    url: https://github.com/maegy2011/ddg-mcp/discussions
+    about: "Not a bug or feature? Ask here — no question too small."
+  - name: "🔒 Security Vulnerability"
+    url: https://github.com/maegy2011/ddg-mcp/security/advisories/new
+    about: "Report privately — do NOT open a public issue."

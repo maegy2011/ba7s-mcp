@@ -1,0 +1,43 @@
+name: "Feature Request"
+description: "Suggest an engine, tool, or improvement"
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Love new ideas! Tell us what + why. 💡"
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Area"
+      options:
+        - New search engine
+        - New MCP tool
+        - CLI improvement
+        - API improvement
+        - Proxy / privacy
+        - Cache / performance
+        - Translation
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What do you want?"
+      description: "Describe the feature"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: "Why? (use case)"
+      description: "What problem does this solve for you?"
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: "Ideas on implementation (optional)"
+      description: "Any pointers — similar projects, APIs, approaches"

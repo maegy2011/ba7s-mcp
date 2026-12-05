@@ -175,6 +175,21 @@ No `ddgs` PyPI dependency — the library lives in `vendor/` with full attributi
 
 MIT — see [LICENSE](LICENSE). Vendored `ddgs` © deedy5 (MIT) — see [LICENSE-ddgs.md](LICENSE-ddgs.md).
 
+## 🤝 Contributing
+
+We welcome all contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+- 🐛 [Report a bug](https://github.com/maegy2011/ddg-mcp/issues/new/choose)
+- 💡 [Request a feature](https://github.com/maegy2011/ddg-mcp/issues/new/choose)
+- 💬 [Ask a question](https://github.com/maegy2011/ddg-mcp/discussions)
+- 🔒 [Report a vulnerability](https://github.com/maegy2011/ddg-mcp/security/advisories/new) (private)
+
+## ⭐ Star History
+
+If you find this useful, give it a star — it helps others discover the project!
+
+[![Star History Chart](https://api.star-history.com/svg?repos=maegy2011/ddg-mcp&type=date&legend=top-left)](https://www.star-history.com/#maegy2011/ddg-mcp&type=date&legend=top-left)
+
 ---
 
 <div align="center">

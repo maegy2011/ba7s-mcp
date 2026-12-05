@@ -1,0 +1,50 @@
+name: "Bug Report"
+description: "Report something broken"
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! Fill what you can — logs help the most. 🙏"
+  - type: dropdown
+    id: component
+    attributes:
+      label: "Component"
+      options:
+        - MCP server (server.py)
+        - CLI (ddgs_cli.py)
+        - API server (run_api.py)
+        - Search engine (vendor/)
+        - Docs / README
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Reproduction steps"
+      description: "Exact commands or tool calls to trigger the bug"
+      placeholder: |
+        1. ddg_text_search("test query", max_results=5)
+        2. Got DDGSException...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected vs actual"
+      placeholder: "Expected 5 results, got empty / error"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: "Environment"
+      description: "Python version, OS, venv or system"
+      placeholder: "Python 3.11, Ubuntu 22.04, venv"
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs / error output"
+      description: "Paste relevant logs (remove proxy passwords!)"
+      render: shell
