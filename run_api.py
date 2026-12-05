@@ -9,10 +9,31 @@ parser = argparse.ArgumentParser(description="ddg-mcp API server")
 parser.add_argument("--host", default="127.0.0.1")
 parser.add_argument("--port", type=int, default=4479)
 parser.add_argument("-d", "--detach", action="store_true", help="run in background")
+parser.add_argument("-s", "--stop", action="store_true", help="stop background server")
 args = parser.parse_args()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PID_FILE = os.path.join(HERE, ".api.pid")
+
+if args.stop:
+    import signal
+    try:
+        with open(PID_FILE) as f:
+            pid = int(f.read().strip())
+        os.kill(pid, signal.SIGTERM)
+        print(f"API server stopped (PID: {pid})")
+    except FileNotFoundError:
+        print("No background server running (PID file not found)")
+    except ProcessLookupError:
+        print("Server process not running, cleaning up PID file")
+    except OSError as e:
+        print(f"Failed to stop server: {e}")
+    finally:
+        try:
+            os.unlink(PID_FILE)
+        except FileNotFoundError:
+            pass
+    sys.exit(0)
 
 if args.detach:
     cmd = [sys.executable, os.path.abspath(__file__),
@@ -21,7 +42,8 @@ if args.detach:
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, env=env,
                          start_new_session=True)
-    open(PID_FILE, "w").write(str(p.pid))
+    with open(PID_FILE, "w") as f:
+        f.write(str(p.pid))
     print(f"API server started on http://{args.host}:{args.port} (PID: {p.pid})")
 else:
     import uvicorn
