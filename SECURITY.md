@@ -14,7 +14,7 @@ We maintain a single rolling `master` branch. Always use the latest commit.
 
 Instead:
 
-1. Go to the [Security tab](https://github.com/maegy2011/ddg-mcp/security/advisories/new)
+1. Go to the [Security tab](https://github.com/maegy2011/ba7s-mcp/security/advisories/new)
 2. Click **"Report a vulnerability"** (private advisory)
 3. Include:
    - Description of the vulnerability

@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### मुफ्त मेटासर्च MCP सर्वर — 15 इंजन, शून्य API कुंजी
+
+*"ba7s" (بحث) मिस्र के अरबी में "खोज" का अर्थ है 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **अपने AI सहायक से वेब, चित्र, समाचार और वीडियो खोजें। कोई API कुंजी नहीं। कोई ट्रैकिंग नहीं। कोई बाहरी निर्भरता नहीं।**
 
@@ -31,21 +33,21 @@
 
 | आइकन | टूल | विवरण |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | वेब खोज — 9 बैकएंड, क्षेत्र/सुरक्षा/समय/पृष्ठ फ़िल्टर |
-| 🖼️ | `ddg_image_search` | चित्र खोज — आकार/रंग/प्रकार/लेआउट/लाइसेंस फ़िल्टर |
-| 🎬 | `ddg_video_search` | वीडियो खोज — DDG + स्वतः YouTube फॉलबैक (`source`) |
-| 📰 | `ddg_news_search` | समाचार खोज — समय फ़िल्टर (दिन/सप्ताह/माह) |
-| 🔗 | `ddg_extract` | किसी भी URL से स्वच्छ सामग्री (5 प्रारूप) |
-| 📊 | `ddg_cache_stats` | कैश आंकड़े |
-| 🧹 | `ddg_cache_clear` | पूरा कैश साफ़ करें |
+| 📝 | `ba7s_text_search` | वेब खोज — 9 बैकएंड, क्षेत्र/सुरक्षा/समय/पृष्ठ फ़िल्टर |
+| 🖼️ | `ba7s_image_search` | चित्र खोज — आकार/रंग/प्रकार/लेआउट/लाइसेंस फ़िल्टर |
+| 🎬 | `ba7s_video_search` | वीडियो खोज — DDG + स्वतः YouTube फॉलबैक (`source`) |
+| 📰 | `ba7s_news_search` | समाचार खोज — समय फ़िल्टर (दिन/सप्ताह/माह) |
+| 🔗 | `ba7s_extract` | किसी भी URL से स्वच्छ सामग्री (5 प्रारूप) |
+| 📊 | `ba7s_cache_stats` | कैश आंकड़े |
+| 🧹 | `ba7s_cache_clear` | पूरा कैश साफ़ करें |
 
 प्रत्येक खोज स्वीकार करता है: `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`।
 
 ## 📦 स्थापना
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "दिल्ली" -m 5
-ddgs images -q "ताजमहल" -m 3
-ddgs news -q "भारत" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "दिल्ली" -m 5
+ba7s images -q "ताजमहल" -m 3
+ba7s news -q "भारत" -m 5
+ba7s extract -u "https://example.com"
 
 # CSV/JSON में सहेजें
-ddgs text -q "दिल्ली" -m 5 -o results.json
+ba7s text -q "दिल्ली" -m 5 -o results.json
 
 # प्रॉक्सी के साथ
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 API सर्वर
@@ -109,14 +111,14 @@ python run_api.py -s       # पृष्ठभूमि रोकें
 
 ```python
 # 1. पूर्ण URL
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. भागों से (पासवर्ड env से)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # DDG_PROXY_PASS पढ़ता है
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # या proxy="tb"
+ba7s_text_search("query", use_tor=True)  # या proxy="tb"
 
 # 4. पर्यावरण चर
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ export DDG_USE_TOR="1"
 ## ⚡ कैश
 
 ```python
-ddg_text_search("query")                    # डिफ़ॉल्ट 1 घंटे कैश
-ddg_text_search("query", use_cache=False)   # ताज़ा
-ddg_cache_stats()
-ddg_cache_clear()
+ba7s_text_search("query")                    # डिफ़ॉल्ट 1 घंटे कैश
+ba7s_text_search("query", use_cache=False)   # ताज़ा
+ba7s_cache_stats()
+ba7s_cache_clear()
 ```
 
 ```bash

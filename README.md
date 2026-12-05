@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### Free Metasearch MCP Server — 15 Engines, Zero API Keys
+
+*"ba7s" (بحث) is Egyptian Arabic for "search"*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **Search the web, images, news & video — right from your AI assistant. No API keys. No tracking. No external search dependency.**
 
@@ -33,21 +35,21 @@
 
 | Icon | Tool | Description |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | Web search — 9 backends, region/safesearch/timelimit/page/backend filters |
-| 🖼️ | `ddg_image_search` | Image search — size/color/type/layout/license filters |
-| 🎬 | `ddg_video_search` | Video search — DDG + auto YouTube fallback (`source` param) |
-| 📰 | `ddg_news_search` | News search — timelimit (d/w/m) for recency |
-| 🔗 | `ddg_extract` | Extract clean content from any URL (5 formats) |
-| 📊 | `ddg_cache_stats` | Cache entries, TTL, max size |
-| 🧹 | `ddg_cache_clear` | Clear all cached results |
+| 📝 | `ba7s_text_search` | Web search — 9 backends, region/safesearch/timelimit/page/backend filters |
+| 🖼️ | `ba7s_image_search` | Image search — size/color/type/layout/license filters |
+| 🎬 | `ba7s_video_search` | Video search — DDG + auto YouTube fallback (`source` param) |
+| 📰 | `ba7s_news_search` | News search — timelimit (d/w/m) for recency |
+| 🔗 | `ba7s_extract` | Extract clean content from any URL (5 formats) |
+| 📊 | `ba7s_cache_stats` | Cache entries, TTL, max size |
+| 🧹 | `ba7s_cache_clear` | Clear all cached results |
 
 Every search tool accepts: `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`.
 
 ## 📦 Installation
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -60,9 +62,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -75,18 +77,18 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "Cairo" -m 5
-ddgs images -q "pyramids" -m 3
-ddgs videos -q "documentary" -m 3
-ddgs news -q "Egypt" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "Cairo" -m 5
+ba7s images -q "pyramids" -m 3
+ba7s videos -q "documentary" -m 3
+ba7s news -q "Egypt" -m 5
+ba7s extract -u "https://example.com"
 
 # save to CSV/JSON
-ddgs text -q "Cairo" -m 5 -o results.json
+ba7s text -q "Cairo" -m 5 -o results.json
 
 # with proxy
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 API Server
@@ -117,14 +119,14 @@ Every search tool supports four proxy modes:
 
 ```python
 # 1. Full URL (any tool)
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. Parts (keeps credentials out of call logs)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # reads DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # or proxy="tb"
+ba7s_text_search("query", use_tor=True)  # or proxy="tb"
 
 # 4. Environment (zero per-call config)
 export DDGS_PROXY="socks5h://127.0.0.1:9150"       # full URL
@@ -143,10 +145,10 @@ Priority: explicit URL → parts → Tor flag → env vars → direct.
 Thread-safe in-memory TTL cache on all tools:
 
 ```python
-ddg_text_search("query")                    # cached 1h by default
-ddg_text_search("query", use_cache=False)   # fresh, bypass cache
-ddg_cache_stats()                           # entries, TTL, max
-ddg_cache_clear()                           # wipe cache
+ba7s_text_search("query")                    # cached 1h by default
+ba7s_text_search("query", use_cache=False)   # fresh, bypass cache
+ba7s_cache_stats()                           # entries, TTL, max
+ba7s_cache_clear()                           # wipe cache
 ```
 
 ```bash
@@ -179,16 +181,16 @@ MIT — see [LICENSE](LICENSE). Vendored `ddgs` © deedy5 (MIT) — see [LICENSE
 
 We welcome all contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-- 🐛 [Report a bug](https://github.com/maegy2011/ddg-mcp/issues/new/choose)
-- 💡 [Request a feature](https://github.com/maegy2011/ddg-mcp/issues/new/choose)
-- 💬 [Ask a question](https://github.com/maegy2011/ddg-mcp/discussions)
-- 🔒 [Report a vulnerability](https://github.com/maegy2011/ddg-mcp/security/advisories/new) (private)
+- 🐛 [Report a bug](https://github.com/maegy2011/ba7s-mcp/issues/new/choose)
+- 💡 [Request a feature](https://github.com/maegy2011/ba7s-mcp/issues/new/choose)
+- 💬 [Ask a question](https://github.com/maegy2011/ba7s-mcp/discussions)
+- 🔒 [Report a vulnerability](https://github.com/maegy2011/ba7s-mcp/security/advisories/new) (private)
 
 ## ⭐ Star History
 
 If you find this useful, give it a star — it helps others discover the project!
 
-[![Star History Chart](https://api.star-history.com/svg?repos=maegy2011/ddg-mcp&type=date&legend=top-left)](https://www.star-history.com/#maegy2011/ddg-mcp&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/svg?repos=maegy2011/ba7s-mcp&type=date&legend=top-left)](https://www.star-history.com/#maegy2011/ba7s-mcp&type=date&legend=top-left)
 
 ---
 

@@ -1,7 +1,7 @@
 [project]
-name = "ddg-mcp"
+name = "ba7s-mcp"
 version = "1.0.0"
-description = "Free metasearch MCP server — vendored ddgs, zero external search dependency"
+description = "Free metasearch MCP server (ba7s = بحث = search) — vendored ddgs, zero external search dependency"
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=2.0",
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ddgs = "ddgs_cli:main"
+ba7s = "ddgs_cli:main"
 
 [build-system]
 requires = ["setuptools>=61"]

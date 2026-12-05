@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### 免费元搜索 MCP 服务器 — 15 个引擎，零 API 密钥
+
+*"ba7s"（بحث）是埃及阿拉伯语中"搜索"的意思 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **直接从 AI 助手搜索网页、图片、新闻和视频。无需 API 密钥。无追踪。无外部搜索依赖。**
 
@@ -31,21 +33,21 @@
 
 | 图标 | 工具 | 描述 |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | 网页搜索 — 9 个后端，地区/安全/时间/分页过滤 |
-| 🖼️ | `ddg_image_search` | 图片搜索 — 尺寸/颜色/类型/布局/许可过滤 |
-| 🎬 | `ddg_video_search` | 视频搜索 — DDG + 自动 YouTube 回退（`source` 参数） |
-| 📰 | `ddg_news_search` | 新闻搜索 — 时间过滤（天/周/月） |
-| 🔗 | `ddg_extract` | 从任意 URL 提取干净内容（5 种格式） |
-| 📊 | `ddg_cache_stats` | 缓存统计 |
-| 🧹 | `ddg_cache_clear` | 清空所有缓存 |
+| 📝 | `ba7s_text_search` | 网页搜索 — 9 个后端，地区/安全/时间/分页过滤 |
+| 🖼️ | `ba7s_image_search` | 图片搜索 — 尺寸/颜色/类型/布局/许可过滤 |
+| 🎬 | `ba7s_video_search` | 视频搜索 — DDG + 自动 YouTube 回退（`source` 参数） |
+| 📰 | `ba7s_news_search` | 新闻搜索 — 时间过滤（天/周/月） |
+| 🔗 | `ba7s_extract` | 从任意 URL 提取干净内容（5 种格式） |
+| 📊 | `ba7s_cache_stats` | 缓存统计 |
+| 🧹 | `ba7s_cache_clear` | 清空所有缓存 |
 
 每个搜索工具支持：`proxy`、`proxy_host/port/user/pass/scheme`、`use_tor`、`timeout`、`use_cache`。
 
 ## 📦 安装
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "北京" -m 5
-ddgs images -q "长城" -m 3
-ddgs news -q "中国" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "北京" -m 5
+ba7s images -q "长城" -m 3
+ba7s news -q "中国" -m 5
+ba7s extract -u "https://example.com"
 
 # 保存 CSV/JSON
-ddgs text -q "北京" -m 5 -o results.json
+ba7s text -q "北京" -m 5 -o results.json
 
 # 使用代理
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 API 服务器
@@ -109,14 +111,14 @@ python run_api.py -s       # 停止后台
 
 ```python
 # 1. 完整 URL
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. 分段构建（密码从环境变量读取）
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # 读取 DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # 或 proxy="tb"
+ba7s_text_search("query", use_tor=True)  # 或 proxy="tb"
 
 # 4. 环境变量（零调用配置）
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ export DDG_USE_TOR="1"
 ## ⚡ 缓存
 
 ```python
-ddg_text_search("query")                    # 默认缓存 1 小时
-ddg_text_search("query", use_cache=False)   # 新鲜结果
-ddg_cache_stats()                           # 统计
-ddg_cache_clear()                           # 清空
+ba7s_text_search("query")                    # 默认缓存 1 小时
+ba7s_text_search("query", use_cache=False)   # 新鲜结果
+ba7s_cache_stats()                           # 统计
+ba7s_cache_clear()                           # 清空
 ```
 
 ```bash

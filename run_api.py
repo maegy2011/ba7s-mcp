@@ -1,11 +1,11 @@
-"""Run the vendored ddgs API server (foreground or detached)."""
+"""Run the vendored search API server (foreground or detached). Part of ba7s-mcp."""
 import os, sys, subprocess
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 
 import argparse
 
-parser = argparse.ArgumentParser(description="ddg-mcp API server")
+parser = argparse.ArgumentParser(description="ba7s-mcp API server (ba7s = بحث = search)")
 parser.add_argument("--host", default="127.0.0.1")
 parser.add_argument("--port", type=int, default=4479)
 parser.add_argument("-d", "--detach", action="store_true", help="run in background")

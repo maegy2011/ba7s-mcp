@@ -1,12 +1,12 @@
-# Contributing to ddg-mcp 🦆
+# Contributing to ba7s-mcp 🦆
 
 Thanks for your interest! All contributions are welcome — code, docs, translations, bug reports.
 
 ## Quick Start
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -32,7 +32,7 @@ pip install -r requirements.txt
    import sys, os
    sys.path.insert(0, os.path.join(os.getcwd(), 'vendor'))
    import server
-   print(server.ddg_text_search('test', max_results=1)[:100])
+   print(server.ba7s_text_search('test', max_results=1)[:100])
    "
    ```
 3. **Commit** with a clear message (English preferred)
@@ -47,4 +47,4 @@ pip install -r requirements.txt
 
 ## Questions?
 
-Open a [Discussion](https://github.com/maegy2011/ddg-mcp/discussions) or an Issue. No question is too small. ☕
+Open a [Discussion](https://github.com/maegy2011/ba7s-mcp/discussions) or an Issue. No question is too small. ☕

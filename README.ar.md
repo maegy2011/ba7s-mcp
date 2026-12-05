@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### خادم بحث مجاني (MCP) — 15 محرك بحث، بدون مفاتيح API
+
+*"ba7s" هي كتابة "بحث" بالفرانكو (حروف لاتينية) — اسم مصري أصيل 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **ابحث في الويب والصور والأخبار والفيديو — من مساعد الذكاء الاصطناعي مباشرة. بدون مفاتيح API. بدون تتبع. بدون اعتماد خارجي.**
 
@@ -31,21 +33,21 @@
 
 | الأيقونة | الأداة | الوصف |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | بحث ويب — 9 محركات خلفية، فلاتر المنطقة/الأمان/الزمن/الصفحة |
-| 🖼️ | `ddg_image_search` | بحث صور — فلاتر الحجم/اللون/النوع/التخطيط/الترخيص |
-| 🎬 | `ddg_video_search` | بحث فيديو — DDG + بديل YouTube تلقائي (`source`) |
-| 📰 | `ddg_news_search` | بحث أخبار — فلتر الزمن (يوم/أسبوع/شهر) |
-| 🔗 | `ddg_extract` | استخراج محتوى نظيف من أي رابط (5 صيغ) |
-| 📊 | `ddg_cache_stats` | إحصائيات الذاكرة المؤقتة |
-| 🧹 | `ddg_cache_clear` | مسح كل النتائج المخزنة |
+| 📝 | `ba7s_text_search` | بحث ويب — 9 محركات خلفية، فلاتر المنطقة/الأمان/الزمن/الصفحة |
+| 🖼️ | `ba7s_image_search` | بحث صور — فلاتر الحجم/اللون/النوع/التخطيط/الترخيص |
+| 🎬 | `ba7s_video_search` | بحث فيديو — DDG + بديل YouTube تلقائي (`source`) |
+| 📰 | `ba7s_news_search` | بحث أخبار — فلتر الزمن (يوم/أسبوع/شهر) |
+| 🔗 | `ba7s_extract` | استخراج محتوى نظيف من أي رابط (5 صيغ) |
+| 📊 | `ba7s_cache_stats` | إحصائيات الذاكرة المؤقتة |
+| 🧹 | `ba7s_cache_clear` | مسح كل النتائج المخزنة |
 
 كل أداة بحث تدعم: `proxy` و`proxy_host/port/user/pass/scheme` و`use_tor` و`timeout` و`use_cache`.
 
 ## 📦 التثبيت
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "القاهرة" -m 5
-ddgs images -q "أهرامات" -m 3
-ddgs news -q "مصر" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "القاهرة" -m 5
+ba7s images -q "أهرامات" -m 3
+ba7s news -q "مصر" -m 5
+ba7s extract -u "https://example.com"
 
 # حفظ CSV/JSON
-ddgs text -q "القاهرة" -m 5 -o results.json
+ba7s text -q "القاهرة" -m 5 -o results.json
 
 # مع بروكسي
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 خادم API
@@ -109,14 +111,14 @@ python run_api.py -s       # إيقاف الخلفية
 
 ```python
 # 1. رابط كامل مباشر
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. من أجزاء منفصلة (الباسورد من متغير بيئة)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # يقرأ DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # أو proxy="tb"
+ba7s_text_search("query", use_tor=True)  # أو proxy="tb"
 
 # 4. متغيرات بيئة (بدون إعداد في كل استدعاء)
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ export DDG_USE_TOR="1"
 ## ⚡ الذاكرة المؤقتة
 
 ```python
-ddg_text_search("query")                    # مخزّن ساعة افتراضياً
-ddg_text_search("query", use_cache=False)   # نتيجة جديدة
-ddg_cache_stats()                           # الإحصائيات
-ddg_cache_clear()                           # مسح الكل
+ba7s_text_search("query")                    # مخزّن ساعة افتراضياً
+ba7s_text_search("query", use_cache=False)   # نتيجة جديدة
+ba7s_cache_stats()                           # الإحصائيات
+ba7s_cache_clear()                           # مسح الكل
 ```
 
 ```bash

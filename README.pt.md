@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### Servidor MCP de metabusca gratuito — 15 motores, zero chaves API
+
+*"ba7s" (بحث) significa "busca" em árabe egípcio 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **Busque web, imagens, notícias e vídeo do seu assistente IA. Sem chaves API. Sem rastreamento. Sem dependência externa.**
 
@@ -31,21 +33,21 @@
 
 | Ícone | Ferramenta | Descrição |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | Busca web — 9 backends, filtros região/segurança/data/página |
-| 🖼️ | `ddg_image_search` | Busca imagens — filtros tamanho/cor/tipo/layout/licença |
-| 🎬 | `ddg_video_search` | Busca vídeo — DDG + fallback YouTube (`source`) |
-| 📰 | `ddg_news_search` | Busca notícias — filtro data (d/s/m) |
-| 🔗 | `ddg_extract` | Extrai conteúdo limpo de qualquer URL (5 formatos) |
-| 📊 | `ddg_cache_stats` | Estatísticas do cache |
-| 🧹 | `ddg_cache_clear` | Limpa todo o cache |
+| 📝 | `ba7s_text_search` | Busca web — 9 backends, filtros região/segurança/data/página |
+| 🖼️ | `ba7s_image_search` | Busca imagens — filtros tamanho/cor/tipo/layout/licença |
+| 🎬 | `ba7s_video_search` | Busca vídeo — DDG + fallback YouTube (`source`) |
+| 📰 | `ba7s_news_search` | Busca notícias — filtro data (d/s/m) |
+| 🔗 | `ba7s_extract` | Extrai conteúdo limpo de qualquer URL (5 formatos) |
+| 📊 | `ba7s_cache_stats` | Estatísticas do cache |
+| 🧹 | `ba7s_cache_clear` | Limpa todo o cache |
 
 Cada busca aceita: `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`.
 
 ## 📦 Instalação
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "São Paulo" -m 5
-ddgs images -q "Cristo Redentor" -m 3
-ddgs news -q "Brasil" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "São Paulo" -m 5
+ba7s images -q "Cristo Redentor" -m 3
+ba7s news -q "Brasil" -m 5
+ba7s extract -u "https://example.com"
 
 # salvar CSV/JSON
-ddgs text -q "São Paulo" -m 5 -o results.json
+ba7s text -q "São Paulo" -m 5 -o results.json
 
 # com proxy
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 Servidor API
@@ -109,14 +111,14 @@ Swagger UI completo em `/docs`.
 
 ```python
 # 1. URL completa
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. Por partes (senha do env)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # lê DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # ou proxy="tb"
+ba7s_text_search("query", use_tor=True)  # ou proxy="tb"
 
 # 4. Variáveis de ambiente
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ Prioridade: URL explícita → partes → Tor → env → direto.
 ## ⚡ Cache
 
 ```python
-ddg_text_search("query")                    # cache 1h padrão
-ddg_text_search("query", use_cache=False)   # fresco
-ddg_cache_stats()
-ddg_cache_clear()
+ba7s_text_search("query")                    # cache 1h padrão
+ba7s_text_search("query", use_cache=False)   # fresco
+ba7s_cache_stats()
+ba7s_cache_clear()
 ```
 
 ```bash

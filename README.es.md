@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### Servidor MCP de metabúsqueda gratuito — 15 motores, cero claves API
+
+*"ba7s" (بحث) significa "búsqueda" en árabe egipcio 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **Busca web, imágenes, noticias y video desde tu asistente IA. Sin claves API. Sin rastreo. Sin dependencia externa.**
 
@@ -31,21 +33,21 @@
 
 | Icono | Herramienta | Descripción |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | Búsqueda web — 9 backends, filtros región/seguridad/fecha/página |
-| 🖼️ | `ddg_image_search` | Búsqueda imágenes — filtros tamaño/color/tipo/diseño/licencia |
-| 🎬 | `ddg_video_search` | Búsqueda video — DDG + respaldo YouTube (`source`) |
-| 📰 | `ddg_news_search` | Búsqueda noticias — filtro fecha (d/s/m) |
-| 🔗 | `ddg_extract` | Extrae contenido limpio de cualquier URL (5 formatos) |
-| 📊 | `ddg_cache_stats` | Estadísticas de caché |
-| 🧹 | `ddg_cache_clear` | Limpia todo el caché |
+| 📝 | `ba7s_text_search` | Búsqueda web — 9 backends, filtros región/seguridad/fecha/página |
+| 🖼️ | `ba7s_image_search` | Búsqueda imágenes — filtros tamaño/color/tipo/diseño/licencia |
+| 🎬 | `ba7s_video_search` | Búsqueda video — DDG + respaldo YouTube (`source`) |
+| 📰 | `ba7s_news_search` | Búsqueda noticias — filtro fecha (d/s/m) |
+| 🔗 | `ba7s_extract` | Extrae contenido limpio de cualquier URL (5 formatos) |
+| 📊 | `ba7s_cache_stats` | Estadísticas de caché |
+| 🧹 | `ba7s_cache_clear` | Limpia todo el caché |
 
 Cada búsqueda acepta: `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`.
 
 ## 📦 Instalación
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "Madrid" -m 5
-ddgs images -q "Sagrada Familia" -m 3
-ddgs news -q "España" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "Madrid" -m 5
+ba7s images -q "Sagrada Familia" -m 3
+ba7s news -q "España" -m 5
+ba7s extract -u "https://example.com"
 
 # guardar CSV/JSON
-ddgs text -q "Madrid" -m 5 -o results.json
+ba7s text -q "Madrid" -m 5 -o results.json
 
 # con proxy
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 Servidor API
@@ -109,14 +111,14 @@ Swagger UI completo en `/docs`.
 
 ```python
 # 1. URL completa
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. Por partes (contraseña desde variable de entorno)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # lee DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # o proxy="tb"
+ba7s_text_search("query", use_tor=True)  # o proxy="tb"
 
 # 4. Variables de entorno
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ Prioridad: URL explícita → partes → Tor → variables → directo.
 ## ⚡ Caché
 
 ```python
-ddg_text_search("query")                    # caché 1h por defecto
-ddg_text_search("query", use_cache=False)   # fresco
-ddg_cache_stats()
-ddg_cache_clear()
+ba7s_text_search("query")                    # caché 1h por defecto
+ba7s_text_search("query", use_cache=False)   # fresco
+ba7s_cache_stats()
+ba7s_cache_clear()
 ```
 
 ```bash

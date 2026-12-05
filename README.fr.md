@@ -1,13 +1,15 @@
 <div align="center">
 
-# 🦆 ddg-mcp
+# 🦆 ba7s-mcp
 
 ### Serveur MCP de métarecherche gratuit — 15 moteurs, zéro clé API
+
+*"ba7s" (بحث) signifie "recherche" en arabe égyptien 🇪🇬*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![MCP](https://img.shields.io/badge/MCP-2.x-purple?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ddg-mcp)
+[![Free](https://img.shields.io/badge/Cost-100%25%20FREE-brightgreen?style=for-the-badge)](https://github.com/maegy2011/ba7s-mcp)
 
 **Cherchez web, images, actus et vidéo depuis votre assistant IA. Sans clé API. Sans pistage. Sans dépendance externe.**
 
@@ -31,21 +33,21 @@
 
 | Icône | Outil | Description |
 |------|------|-------------|
-| 📝 | `ddg_text_search` | Recherche web — 9 backends, filtres région/sécurité/date/page |
-| 🖼️ | `ddg_image_search` | Recherche images — filtres taille/couleur/type/mise en page/licence |
-| 🎬 | `ddg_video_search` | Recherche vidéo — DDG + repli YouTube auto (`source`) |
-| 📰 | `ddg_news_search` | Recherche actus — filtre date (j/s/m) |
-| 🔗 | `ddg_extract` | Extrait contenu propre de toute URL (5 formats) |
-| 📊 | `ddg_cache_stats` | Statistiques du cache |
-| 🧹 | `ddg_cache_clear` | Vide tout le cache |
+| 📝 | `ba7s_text_search` | Recherche web — 9 backends, filtres région/sécurité/date/page |
+| 🖼️ | `ba7s_image_search` | Recherche images — filtres taille/couleur/type/mise en page/licence |
+| 🎬 | `ba7s_video_search` | Recherche vidéo — DDG + repli YouTube auto (`source`) |
+| 📰 | `ba7s_news_search` | Recherche actus — filtre date (j/s/m) |
+| 🔗 | `ba7s_extract` | Extrait contenu propre de toute URL (5 formats) |
+| 📊 | `ba7s_cache_stats` | Statistiques du cache |
+| 🧹 | `ba7s_cache_clear` | Vide tout le cache |
 
 Chaque recherche accepte : `proxy`, `proxy_host/port/user/pass/scheme`, `use_tor`, `timeout`, `use_cache`.
 
 ## 📦 Installation
 
 ```bash
-git clone https://github.com/maegy2011/ddg-mcp.git
-cd ddg-mcp
+git clone https://github.com/maegy2011/ba7s-mcp.git
+cd ba7s-mcp
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -58,9 +60,9 @@ pip install -r requirements.txt
 ```json
 {
   "mcpServers": {
-    "ddg-mcp": {
-      "command": "/path/to/ddg-mcp/.venv/bin/python",
-      "args": ["/path/to/ddg-mcp/server.py"]
+    "ba7s-mcp": {
+      "command": "/path/to/ba7s-mcp/.venv/bin/python",
+      "args": ["/path/to/ba7s-mcp/server.py"]
     }
   }
 }
@@ -71,17 +73,17 @@ pip install -r requirements.txt
 ```bash
 source .venv/bin/activate
 
-ddgs version
-ddgs text -q "Paris" -m 5
-ddgs images -q "Tour Eiffel" -m 3
-ddgs news -q "France" -m 5
-ddgs extract -u "https://example.com"
+ba7s version
+ba7s text -q "Paris" -m 5
+ba7s images -q "Tour Eiffel" -m 3
+ba7s news -q "France" -m 5
+ba7s extract -u "https://example.com"
 
 # sauver CSV/JSON
-ddgs text -q "Paris" -m 5 -o results.json
+ba7s text -q "Paris" -m 5 -o results.json
 
 # avec proxy
-ddgs text -q "test" -pr socks5h://127.0.0.1:9150
+ba7s text -q "test" -pr socks5h://127.0.0.1:9150
 ```
 
 ## 🌐 Serveur API
@@ -109,14 +111,14 @@ Swagger UI complet sur `/docs`.
 
 ```python
 # 1. URL complète
-ddg_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
+ba7s_text_search("query", proxy="socks5://user:pass@myserver.com:1080")
 
 # 2. Par parties (mot de passe depuis env)
-ddg_text_search("query", proxy_host="myserver.com", proxy_port=8080,
+ba7s_text_search("query", proxy_host="myserver.com", proxy_port=8080,
                 proxy_user="u", proxy_pass="env")  # lit DDG_PROXY_PASS
 
 # 3. Tor
-ddg_text_search("query", use_tor=True)  # ou proxy="tb"
+ba7s_text_search("query", use_tor=True)  # ou proxy="tb"
 
 # 4. Variables d'environnement
 export DDGS_PROXY="socks5h://127.0.0.1:9150"
@@ -132,10 +134,10 @@ Priorité : URL explicite → parties → Tor → env → direct.
 ## ⚡ Cache
 
 ```python
-ddg_text_search("query")                    # cache 1h par défaut
-ddg_text_search("query", use_cache=False)   # frais
-ddg_cache_stats()
-ddg_cache_clear()
+ba7s_text_search("query")                    # cache 1h par défaut
+ba7s_text_search("query", use_cache=False)   # frais
+ba7s_cache_stats()
+ba7s_cache_clear()
 ```
 
 ```bash

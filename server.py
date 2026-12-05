@@ -1,10 +1,10 @@
-"""ddg-mcp — free metasearch MCP server (vendored ddgs, zero external search dependency)."""
+"""ba7s-mcp — free metasearch MCP server ("ba7s" = بحث = search) (vendored ddgs, zero external search dependency)."""
 import os, sys, json, time, hashlib, threading
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 from ddgs import DDGS
 from mcp.server.mcpserver import MCPServer
 
-mcp = MCPServer("ddg-mcp")
+mcp = MCPServer("ba7s-mcp")
 
 # --- Simple TTL cache (in-memory) ---
 _CACHE: dict[str, tuple[float, str]] = {}
@@ -153,7 +153,7 @@ def _yt_fallback(query: str, max_results: int,
     return out
 
 @mcp.tool()
-def ddg_text_search(query: str, max_results: int = 10, region: str = "us-en",
+def ba7s_text_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
     proxy: str | None = None,     timeout: int = 10,
@@ -169,7 +169,7 @@ def ddg_text_search(query: str, max_results: int = 10, region: str = "us-en",
         page=page, backend=backend)
 
 @mcp.tool()
-def ddg_image_search(query: str, max_results: int = 10, region: str = "us-en",
+def ba7s_image_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto", size: str | None = None,
     color: str | None = None, type_image: str | None = None,
@@ -188,7 +188,7 @@ def ddg_image_search(query: str, max_results: int = 10, region: str = "us-en",
         type_image=type_image, layout=layout, license_image=license_image)
 
 @mcp.tool()
-def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
+def ba7s_video_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto", resolution: str | None = None,
     duration: str | None = None, license_videos: str | None = None,
@@ -226,7 +226,7 @@ def ddg_video_search(query: str, max_results: int = 10, region: str = "us-en",
     return result
 
 @mcp.tool()
-def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
+def ba7s_news_search(query: str, max_results: int = 10, region: str = "us-en",
     safesearch: str = "moderate", timelimit: str | None = None,
     page: int = 1, backend: str = "auto",
     proxy: str | None = None,     timeout: int = 10,
@@ -242,7 +242,7 @@ def ddg_news_search(query: str, max_results: int = 10, region: str = "us-en",
         page=page, backend=backend)
 
 @mcp.tool()
-def ddg_extract(url: str, fmt: str = "text_markdown",
+def ba7s_extract(url: str, fmt: str = "text_markdown",
     proxy: str | None = None,     timeout: int = 10,
     proxy_host: str | None = None, proxy_port: int | None = None,
     proxy_user: str | None = None, proxy_pass: str | None = None,
@@ -261,12 +261,12 @@ def ddg_extract(url: str, fmt: str = "text_markdown",
     return result
 
 @mcp.tool()
-def ddg_cache_stats() -> str:
+def ba7s_cache_stats() -> str:
     """Show cache entries/TTL/max. No params."""
     return _out(_cache_stats())
 
 @mcp.tool()
-def ddg_cache_clear() -> str:
+def ba7s_cache_clear() -> str:
     """Clear all cached results. No params."""
     with _CACHE_LOCK:
         n = len(_CACHE)
