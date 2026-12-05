@@ -25,7 +25,7 @@
 |------|------|-------------|
 | 📝 | `ddg_text_search` | 🌐 Web/text search (9 backends + proxy/timeout) |
 | 🖼️ | `ddg_image_search` | 🖼️ Image search (filters + proxy/timeout) |
-| 🎬 | `ddg_video_search` | 🎥 Video search (filters + proxy/timeout) |
+| 🎬 | `ddg_video_search` | 🎥 Video search (DDG + YouTube fallback, filters + proxy/timeout) |
 | 📰 | `ddg_news_search` | 📢 News search (proxy/timeout) |
 | 🔗 | `ddg_extract` | 📄 Extract content from any URL |
 
@@ -53,6 +53,7 @@ pip install -e .
 
 ```bash
 source .venv/bin/activate
+pip install -r requirements.txt  # includes yt-dlp for video fallback
 
 ddgs version
 ddgs text -q "Cairo" -m 5
